@@ -219,6 +219,7 @@
                     var phone = installer.Phone || "";
                     var email = installer.Email || "";
                     var web = installer.Web || "";
+                    var notes = installer.Notes || "";
 
                     // TYPE LABEL
                     var installerTypeText = installerTypes.join(", ");
@@ -251,10 +252,19 @@
                         email +
                         "<br><br>" +
 
-                        "<b>Website:</b><br>" +
-                        "<a href='" + web + "' target='_blank'>" +
-                        web +
-                        "</a>";
+                       "<b>Website:</b><br>" +
+
+"<a href='" + web + "' target='_blank'>" +
+
+web +
+
+"</a>" +
+
+"<br><br>" +
+
+"<b>Notes:</b><br>" +
+
+notes;
 
                     marker.bindPopup(popupContent);
 
