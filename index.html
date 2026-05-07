@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>NZ Enphase Installer Map</title>
+
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        #map {
+            height: 100vh;
+            width: 100%;
+        }
+
+        .popup-title {
+            font-weight: bold;
+            font-size: 16px;
+            margin-bottom: 6px;
+        }
+
+        .tag {
+            display: inline-block;
+            background: #eeeeee;
+            padding: 3px 6px;
+            margin: 2px;
+            border-radius: 4px;
+            font-size: 12px;
+        }
+
+        .control-box {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            z-index: 1000;
+            background: white;
+            padding: 12px;
+            border-radius: 8px;
+            box-shadow: 0 0 8px rgba(0,0,0,0.2);
+            width: 260px;
+        }
+
+        .control-box input {
+            width: 100%;
+            padding: 8px;
+            margin-top: 8px;
+            margin-bottom: 8px;
+            box-sizing: border-box;
+        }
+
+        .control-box button {
+            width: 100%;
+            padding: 8px;
+            cursor: pointer;
+        }
+
+        #searchResult {
+            margin-top: 10px;
+            font-size: 14px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- CONTROLS -->
+    <div class="control-box">
+
+        <strong>Installer Filters</strong>
+        <br><br>
+
+        <label>
+            <input type="checkbox" value="Domestic" checked onchange="filterMarkers()">
+            Domestic
+        </label>
+        <br>
+
+        <label>
+            <input type="checkbox" value="Commercial" checked onchange="filterMarkers()">
+            Commercial
+        </label>
+
+        <hr>
+
+        <strong>Find Closest Installer</strong>
+
+        <input
+            type="text"
+            id="locationSearch"
+            placeholder="Enter NZ town or suburb"
+        >
+
+        <button onclick="searchLocation()">
+            Search
+        </button>
+
+        <div id="searchResult"></div>
+
+    </div>
+
+    <!-- MAP -->
+    <div id="map"></div>
+
+    <!-- Leaflet -->
+    <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+    <!-- PapaParse -->
+    <script src="https://unpkg.com/papaparse@5.4.1/papaparse.min.js"></script>
+
+    <script>
+
+        // =========================
+        // CREATE MAP
+        // =========================
+
+        var map = L.map('map').setView([-41.3, 174.7], 5);
+
+        // =========================
+        // MAP TILES
+        // =========================
+
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '© OpenStreetMap contributors'
+        }).addTo(map);
+
+        // =========================
+        // STORE MARKERS
+        // =========================
+
+        var markers = [];
+
+        // =========================
+        // LOAD CSV
+        // =========================
+
+        Papa.parse("installers.csv", {
+
+            download: true,
+            header: true,
+
+            complete: function(results) {
+
+                var installers = results.data;
+
+                installers.forEach(function(installer) {
+
+                    if (!installer.Lat || !installer.Long) {
+                        return;
+                    }
+
+                    // INSTALLER TYPES
+                    var installerTypes = [];
+
+                    if (
+                        installer["Domestic Installer"] &&
+                        installer["Domestic Installer"].trim() !== ""
+                    ) {
+                        installerTypes.push("Domestic");
+                    }
+
+                    if (
+                        installer["Commercial Installer"] &&
+                        installer["Commercial Installer"].trim() !== ""
+                    ) {
+                        installerTypes.push("Commercial");
+                    }
+
+                    // MARKER COLOURS
+                    var markerColor = "green";
+
+                    if (
+                        installerTypes.includes("Domestic") &&
+                        installerTypes.includes("Commercial")
+                    ) {
+                        markerColor = "blue";
+                    }
+                    else if (
+                        installerTypes.includes("Commercial")
+                    ) {
+                        markerColor = "orange";
+                    }
+
+                    // CREATE MARKER
+                    var marker = L.circleMarker(
+                        [
+                            parseFloat(installer.Lat),
+                            parseFloat(installer.Long)
+                        ],
+                        {
+                            radius: 8,
+                            fillColor: markerColor,
+                            color: "#333",
+                            weight: 1,
+                            fillOpacity: 0.8
+                        }
+                    );
+
+                    // SAVE TYPES
+                    marker.installerTypes = installerTypes;
+
+                    // SAVE DATA
+                    marker.installerData = installer;
+
+                    // SAFE VALUES
+                    var installerName =
+                        installer.name ||
+                        installer.Name ||
+                        "Installer";
+
+                    var address = installer.Address || "";
+                    var phone = installer.Phone || "";
+                    var email = installer.Email || "";
+                    var web = installer.Web || "";
+
+                    // TYPE LABEL
+                    var installerTypeText = installerTypes.join(", ");
+
+                    if (installerTypeText === "") {
+                        installerTypeText = "Installer";
+                    }
+
+                    // POPUP HTML
+                    var popupContent =
+                        "<div class='popup-title'>" +
+                        installerName +
+                        "</div>" +
+
+                        "<div class='tag'>" +
+                        installerTypeText +
+                        "</div>" +
+
+                        "<hr>" +
+
+                        "<b>Address:</b><br>" +
+                        address +
+                        "<br><br>" +
+
+                        "<b>Phone:</b><br>" +
+                        phone +
+                        "<br><br>" +
+
+                        "<b>Email:</b><br>" +
+                        email +
+                        "<br><br>" +
+
+                        "<b>Website:</b><br>" +
+                        "<a href='" + web + "' target='_blank'>" +
+                        web +
+                        "</a>";
+
+                    marker.bindPopup(popupContent);
+
+                    marker.addTo(map);
+
+                    markers.push(marker);
+
+                });
+
+            }
+
+        });
+
+        // =========================
+        // FILTER FUNCTION
+        // =========================
+
+        function filterMarkers() {
+
+            var selectedTypes = [];
+
+            document.querySelectorAll("input[type=checkbox]").forEach(function(cb) {
+
+                if (cb.checked) {
+                    selectedTypes.push(cb.value);
+                }
+
+            });
+
+            markers.forEach(function(marker) {
+
+                var visible = marker.installerTypes.some(function(type) {
+                    return selectedTypes.includes(type);
+                });
+
+                if (visible) {
+                    map.addLayer(marker);
+                } else {
+                    map.removeLayer(marker);
+                }
+
+            });
+
+        }
+
+        // =========================
+        // DISTANCE CALCULATION
+        // =========================
+
+        function calculateDistance(lat1, lon1, lat2, lon2) {
+
+            var R = 6371;
+
+            var dLat = (lat2 - lat1) * Math.PI / 180;
+            var dLon = (lon2 - lon1) * Math.PI / 180;
+
+            var a =
+                Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+                Math.cos(lat1 * Math.PI / 180) *
+                Math.cos(lat2 * Math.PI / 180) *
+                Math.sin(dLon / 2) * Math.sin(dLon / 2);
+
+            var c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+
+            return R * c;
+        }
+
+        // =========================
+        // SEARCH LOCATION
+        // =========================
+
+        async function searchLocation() {
+
+            var location = document.getElementById("locationSearch").value;
+
+            if (!location) {
+                alert("Please enter a location");
+                return;
+            }
+
+            // GEOCODE USING OPENSTREETMAP
+            var response = await fetch(
+                "https://nominatim.openstreetmap.org/search?format=json&q=" +
+                encodeURIComponent(location + ", New Zealand")
+            );
+
+            var data = await response.json();
+
+            if (data.length === 0) {
+                alert("Location not found");
+                return;
+            }
+
+            var searchLat = parseFloat(data[0].lat);
+            var searchLon = parseFloat(data[0].lon);
+
+            // FIND CLOSEST INSTALLER
+            var closestMarker = null;
+            var closestDistance = Infinity;
+
+            markers.forEach(function(marker) {
+
+                var markerLatLng = marker.getLatLng();
+
+                var distance = calculateDistance(
+                    searchLat,
+                    searchLon,
+                    markerLatLng.lat,
+                    markerLatLng.lng
+                );
+
+                if (distance < closestDistance) {
+                    closestDistance = distance;
+                    closestMarker = marker;
+                }
+
+            });
+
+            if (closestMarker) {
+
+                var latLng = closestMarker.getLatLng();
+
+                map.setView(latLng, 10);
+
+                closestMarker.openPopup();
+
+                document.getElementById("searchResult").innerHTML =
+                    "Closest installer: <strong>" +
+                    (closestMarker.installerData.name ||
+                     closestMarker.installerData.Name ||
+                     "Installer") +
+                    "</strong><br>" +
+                    closestDistance.toFixed(1) +
+                    " km away";
+            }
+
+        }
+
+    </script>
+
+</body>
+
+</html>

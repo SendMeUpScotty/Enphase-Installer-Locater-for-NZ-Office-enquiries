@@ -1,0 +1,136 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
+<html>
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+  <meta http-equiv="Content-Style-Type" content="text/css">
+  <title></title>
+  <meta name="Generator" content="Cocoa HTML Writer">
+  <meta name="CocoaVersion" content="2685.4">
+  <style type="text/css">
+    p.p1 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px Helvetica}
+    p.p2 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px Helvetica; min-height: 14.0px}
+  </style>
+</head>
+<body>
+<p class="p1">&lt;!DOCTYPE html&gt;</p>
+<p class="p1">&lt;html&gt;</p>
+<p class="p1">&lt;head&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;title&gt;NZ Enphase Installer Map&lt;/title&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;meta charset="utf-8" /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;style&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>body { margin: 0; font-family: Arial; }</p>
+<p class="p1"><span class="Apple-converted-space">        </span>#map { height: 100vh; }</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>.popup-title {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>font-weight: bold;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>font-size: 16px;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>.tag {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>display: inline-block;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>padding: 2px 6px;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>margin: 2px;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>background: #eee;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>border-radius: 4px;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>font-size: 12px;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/style&gt;</p>
+<p class="p1">&lt;/head&gt;</p>
+<p class="p1">&lt;body&gt;</p>
+<p class="p2"><br></p>
+<p class="p1">&lt;div id="map"&gt;&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1">&lt;script src="https://unpkg.com/leaflet/dist/leaflet.js"&gt;&lt;/script&gt;</p>
+<p class="p2"><br></p>
+<p class="p1">&lt;script&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>var map = L.map('map').setView([-41.3, 174.7], 5);</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>attribution: '© OpenStreetMap'</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}).addTo(map);</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>// 🔧 INSTALLER DATA (EDIT THIS SECTION)</p>
+<p class="p1"><span class="Apple-converted-space">    </span>var installers = [</p>
+<p class="p1"><span class="Apple-converted-space">        </span>{</p>
+<p class="p1"><span class="Apple-converted-space">            </span>name: "Solar Company Auckland",</p>
+<p class="p1"><span class="Apple-converted-space">            </span>lat: -36.8485,</p>
+<p class="p1"><span class="Apple-converted-space">            </span>lng: 174.7633,</p>
+<p class="p1"><span class="Apple-converted-space">            </span>region: "North Island",</p>
+<p class="p1"><span class="Apple-converted-space">            </span>systems: "IQ7, IQ8",</p>
+<p class="p1"><span class="Apple-converted-space">            </span>status: "Active",</p>
+<p class="p1"><span class="Apple-converted-space">            </span>notes: "Strong Enphase partner. High volume installs.",</p>
+<p class="p1"><span class="Apple-converted-space">            </span>contact: "sales@company.co.nz"</p>
+<p class="p1"><span class="Apple-converted-space">        </span>},</p>
+<p class="p1"><span class="Apple-converted-space">        </span>{</p>
+<p class="p1"><span class="Apple-converted-space">            </span>name: "Wellington Solar Experts",</p>
+<p class="p1"><span class="Apple-converted-space">            </span>lat: -41.2865,</p>
+<p class="p1"><span class="Apple-converted-space">            </span>lng: 174.7762,</p>
+<p class="p1"><span class="Apple-converted-space">            </span>region: "North Island",</p>
+<p class="p1"><span class="Apple-converted-space">            </span>systems: "IQ8",</p>
+<p class="p1"><span class="Apple-converted-space">            </span>status: "Training Required",</p>
+<p class="p1"><span class="Apple-converted-space">            </span>notes: "Needs support on 3-phase installs.",</p>
+<p class="p1"><span class="Apple-converted-space">            </span>contact: "info@wsolar.co.nz"</p>
+<p class="p1"><span class="Apple-converted-space">        </span>},</p>
+<p class="p1"><span class="Apple-converted-space">        </span>{</p>
+<p class="p1"><span class="Apple-converted-space">            </span>name: "Christchurch Energy Ltd",</p>
+<p class="p1"><span class="Apple-converted-space">            </span>lat: -43.5321,</p>
+<p class="p1"><span class="Apple-converted-space">            </span>lng: 172.6362,</p>
+<p class="p1"><span class="Apple-converted-space">            </span>region: "South Island",</p>
+<p class="p1"><span class="Apple-converted-space">            </span>systems: "IQ7",</p>
+<p class="p1"><span class="Apple-converted-space">            </span>status: "Inactive",</p>
+<p class="p1"><span class="Apple-converted-space">            </span>notes: "Previously installed Enphase.",</p>
+<p class="p1"><span class="Apple-converted-space">            </span>contact: "contact@energy.co.nz"</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>];</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>// 🎯 FUNCTION TO STYLE MARKERS BASED ON STATUS</p>
+<p class="p1"><span class="Apple-converted-space">    </span>function getColor(status) {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>if (status === "Active") return "green";</p>
+<p class="p1"><span class="Apple-converted-space">        </span>if (status === "Training Required") return "orange";</p>
+<p class="p1"><span class="Apple-converted-space">        </span>if (status === "Inactive") return "red";</p>
+<p class="p1"><span class="Apple-converted-space">        </span>return "blue";</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>// 📍 ADD MARKERS</p>
+<p class="p1"><span class="Apple-converted-space">    </span>installers.forEach(function(installer) {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>var marker = L.circleMarker([installer.lat, installer.lng], {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>radius: 8,</p>
+<p class="p1"><span class="Apple-converted-space">            </span>fillColor: getColor(installer.status),</p>
+<p class="p1"><span class="Apple-converted-space">            </span>color: "#333",</p>
+<p class="p1"><span class="Apple-converted-space">            </span>weight: 1,</p>
+<p class="p1"><span class="Apple-converted-space">            </span>fillOpacity: 0.8</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}).addTo(map);</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>var popupContent = `</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="popup-title"&gt;${installer.name}&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="tag"&gt;${installer.region}&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="tag"&gt;${installer.systems}&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="tag"&gt;${installer.status}&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;hr&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;b&gt;Notes:&lt;/b&gt;&lt;br&gt;${installer.notes}&lt;br&gt;&lt;br&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;b&gt;Contact:&lt;/b&gt;&lt;br&gt;${installer.contact}</p>
+<p class="p1"><span class="Apple-converted-space">        </span>`;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>marker.bindPopup(popupContent);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>});</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>// ➕ CLICK TO ADD NEW INSTALLER</p>
+<p class="p1"><span class="Apple-converted-space">    </span>map.on('click', function(e) {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>var name = prompt("Installer name?");</p>
+<p class="p1"><span class="Apple-converted-space">        </span>if (!name) return;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>var marker = L.marker(e.latlng).addTo(map);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>marker.bindPopup("&lt;b&gt;" + name + "&lt;/b&gt;&lt;br&gt;Add details in code later.").openPopup();</p>
+<p class="p1"><span class="Apple-converted-space">    </span>});</p>
+<p class="p2"><br></p>
+<p class="p1">&lt;/script&gt;</p>
+<p class="p2"><br></p>
+<p class="p1">&lt;/body&gt;</p>
+<p class="p1">&lt;/html&gt;</p>
+<p class="p2"><br></p>
+</body>
+</html>
